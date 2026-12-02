@@ -1,33 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { DEFAULT_CONFIG, normalizeConfig, offlineDelayOf } from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('normalizeConfig: defaults, and anything unknown falls back to them', () => {
+  assert.deepEqual(normalizeConfig(), { searchInterval: 60, offlineAfter: null, language: 'fr' });
+  assert.deepEqual(normalizeConfig(DEFAULT_CONFIG), normalizeConfig({}));
+  assert.deepEqual(
+    normalizeConfig({ search_interval: '30', offline_after: '300', language: 'de' }),
+    { searchInterval: 30, offlineAfter: 300, language: 'de' },
+  );
+  assert.deepEqual(
+    normalizeConfig({ search_interval: '7', offline_after: 'never', language: 'it' }),
+    normalizeConfig({}),
+  );
+  assert.deepEqual(normalizeConfig(null), normalizeConfig({}));
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
-});
-
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
-});
-
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('offline delay: the announced lifetime, between 3 searches and 10 minutes', () => {
+  const auto = normalizeConfig({});
+  assert.equal(offlineDelayOf(auto, 180), 180); // Denon / HEOS
+  assert.equal(offlineDelayOf(auto, 60), 180); // printer: 3 searches at least
+  assert.equal(offlineDelayOf(auto, 1800), 600); // box, TV: 10 minutes at most
+  assert.equal(offlineDelayOf(auto, null), 600);
+  const slow = normalizeConfig({ search_interval: '300' });
+  assert.equal(offlineDelayOf(slow, 180), 900);
+  const fixed = normalizeConfig({ offline_after: '120' });
+  assert.equal(offlineDelayOf(fixed, 1800), 120);
+  // A fixed delay never goes below two searches.
+  const tight = normalizeConfig({ offline_after: '120', search_interval: '300' });
+  assert.equal(offlineDelayOf(tight, 60), 600);
 });

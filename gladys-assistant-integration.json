@@ -1,177 +1,493 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "UPnP Presence",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Know which UPnP devices are on (TV, console, NAS, speaker) from their SSDP answers, 100% local.",
+    "fr": "Savoir quels appareils UPnP sont allumés (TV, console, NAS, enceinte) grâce au SSDP, 100 % local.",
+    "de": "Erkenne, welche UPnP-Geräte an sind (TV, Konsole, NAS, Lautsprecher), per SSDP, 100 % lokal.",
+    "es": "Sepa qué dispositivos UPnP están encendidos (TV, consola, NAS, altavoz) por SSDP, 100 % local."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-upnp-availability:1.0.0",
+  "gladys_version": ">=5.2.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-upnp-availability/main/cover.png",
+  "categories": ["network"],
+  "transports": ["local"],
+  "network_discovery": [
+    {
+      "type": "ssdp",
+      "st": "upnp:rootdevice"
+    }
+  ],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your UPnP devices",
+        "fr": "Vos appareils UPnP",
+        "de": "Deine UPnP-Geräte",
+        "es": "Sus dispositivos UPnP"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Gladys searches the network for UPnP devices: open the Discover tab and add the ones to follow, while they are on. A device is shown off when it stops answering. Nothing is ever sent to the devices but the search.",
+        "fr": "Gladys recherche les appareils UPnP du réseau : ouvrez l'onglet Découverte et ajoutez ceux à suivre, pendant qu'ils sont allumés. Un appareil passe à éteint quand il ne répond plus. Rien d'autre que la recherche n'est envoyé aux appareils.",
+        "de": "Gladys sucht das Netzwerk nach UPnP-Geräten ab: Öffne den Tab „Entdecken“ und füge die zu verfolgenden hinzu, solange sie an sind. Ein Gerät gilt als aus, wenn es nicht mehr antwortet. Außer der Suche wird nichts an die Geräte gesendet.",
+        "es": "Gladys busca los dispositivos UPnP de la red: abra la pestaña Descubrir y añada los que quiera seguir mientras estén encendidos. Un dispositivo pasa a apagado cuando deja de responder. Solo se envía la búsqueda a los dispositivos."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-upnp-availability/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Installationsanleitung",
+            "es": "Guía de instalación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "search_interval",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Search interval",
+        "fr": "Intervalle de recherche",
+        "de": "Suchintervall",
+        "es": "Intervalo de búsqueda"
+      },
+      "description": {
+        "en": "How often Gladys asks the network which UPnP devices are there.",
+        "fr": "Fréquence à laquelle Gladys demande au réseau quels appareils UPnP sont là.",
+        "de": "Wie oft Gladys das Netzwerk fragt, welche UPnP-Geräte da sind.",
+        "es": "Con qué frecuencia Gladys pregunta a la red qué dispositivos UPnP están presentes."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "60",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "1 minute",
+            "fr": "1 minute",
+            "de": "1 Minute",
+            "es": "1 minuto"
+          }
+        },
+        {
+          "value": "120",
+          "label": {
+            "en": "2 minutes",
+            "fr": "2 minutes",
+            "de": "2 Minuten",
+            "es": "2 minutos"
+          }
+        },
+        {
+          "value": "300",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "offline_after",
+      "type": "select",
+      "label": {
+        "en": "Off after",
+        "fr": "Éteint après",
+        "de": "Aus nach",
+        "es": "Apagado tras"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Time without an answer before a device is shown off. Automatic: the lifetime the device announces, between 3 searches and 10 minutes.",
+        "fr": "Durée sans réponse avant qu'un appareil passe à éteint. Automatique : la durée de validité annoncée par l'appareil, entre 3 recherches et 10 minutes.",
+        "de": "Zeit ohne Antwort, bevor ein Gerät als aus gilt. Automatisch: die vom Gerät angekündigte Gültigkeitsdauer, zwischen 3 Suchen und 10 Minuten.",
+        "es": "Tiempo sin respuesta antes de que un dispositivo pase a apagado. Automático: la validez que anuncia el dispositivo, entre 3 búsquedas y 10 minutos."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "fr": "Automatique",
+            "de": "Automatisch",
+            "es": "Automático"
+          }
+        },
+        {
+          "value": "120",
+          "label": {
+            "en": "2 minutes",
+            "fr": "2 minutes",
+            "de": "2 Minuten",
+            "es": "2 minutos"
+          }
+        },
+        {
+          "value": "300",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        },
+        {
+          "value": "600",
+          "label": {
+            "en": "10 minutes",
+            "fr": "10 minutes",
+            "de": "10 Minuten",
+            "es": "10 minutos"
+          }
+        },
+        {
+          "value": "1800",
+          "label": {
+            "en": "30 minutes",
+            "fr": "30 minutes",
+            "de": "30 Minuten",
+            "es": "30 minutos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of names and messages",
+        "fr": "Langue des noms et des messages",
+        "de": "Sprache der Namen und Meldungen",
+        "es": "Idioma de los nombres y mensajes"
+      },
+      "description": {
+        "en": "Names of the features of the devices added from now on (Gladys keeps them once a device is added), and messages of the actions.",
+        "fr": "Noms des fonctionnalités des appareils ajoutés désormais (Gladys les garde une fois l'appareil ajouté), et messages des actions.",
+        "de": "Namen der Funktionen der ab jetzt hinzugefügten Geräte (Gladys behält sie, sobald ein Gerät hinzugefügt ist) und Meldungen der Aktionen.",
+        "es": "Nombres de las funciones de los dispositivos añadidos a partir de ahora (Gladys los conserva una vez añadido el dispositivo) y mensajes de las acciones."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "search",
+      "label": {
+        "en": "Search the network now",
+        "fr": "Rechercher sur le réseau maintenant",
+        "de": "Jetzt im Netzwerk suchen",
+        "es": "Buscar en la red ahora"
+      },
+      "description": {
+        "en": "Lists the UPnP devices that answer, and refreshes the Discover tab.",
+        "fr": "Liste les appareils UPnP qui répondent, et met à jour l'onglet Découverte.",
+        "de": "Listet die antwortenden UPnP-Geräte auf und aktualisiert den Tab „Entdecken“.",
+        "es": "Muestra los dispositivos UPnP que responden y actualiza la pestaña Descubrir."
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "device_switched_on",
+      "label": {
+        "en": "A UPnP device is switched on",
+        "fr": "Un appareil UPnP s'allume",
+        "de": "Ein UPnP-Gerät wird eingeschaltet",
+        "es": "Un dispositivo UPnP se enciende"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A followed device answers again after being off.",
+        "fr": "Un appareil suivi répond de nouveau après avoir été éteint.",
+        "de": "Ein verfolgtes Gerät antwortet wieder, nachdem es aus war.",
+        "es": "Un dispositivo seguido vuelve a responder tras estar apagado."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "address",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        },
+        {
+          "key": "previous_minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes in the previous state",
+            "fr": "Minutes dans l'état précédent",
+            "de": "Minuten im vorherigen Zustand",
+            "es": "Minutos en el estado anterior"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_switched_off",
+      "label": {
+        "en": "A UPnP device is switched off",
+        "fr": "Un appareil UPnP s'éteint",
+        "de": "Ein UPnP-Gerät wird ausgeschaltet",
+        "es": "Un dispositivo UPnP se apaga"
+      },
+      "description": {
+        "en": "A followed device stopped answering for the offline delay.",
+        "fr": "Un appareil suivi ne répond plus depuis le délai choisi.",
+        "de": "Ein verfolgtes Gerät antwortet seit der gewählten Zeit nicht mehr.",
+        "es": "Un dispositivo seguido no responde desde el plazo elegido."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "address",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        },
+        {
+          "key": "previous_minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes in the previous state",
+            "fr": "Minutes dans l'état précédent",
+            "de": "Minuten im vorherigen Zustand",
+            "es": "Minutos en el estado anterior"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "check_device",
+      "label": {
+        "en": "Check a UPnP device now",
+        "fr": "Vérifier un appareil UPnP maintenant",
+        "de": "UPnP-Gerät jetzt prüfen",
+        "es": "Comprobar un dispositivo UPnP ahora"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Searches the network now and tells whether the device is on, for a following condition.",
+        "fr": "Recherche sur le réseau maintenant et dit si l'appareil est allumé, pour une condition suivante.",
+        "de": "Sucht jetzt im Netzwerk und sagt, ob das Gerät an ist, für eine folgende Bedingung.",
+        "es": "Busca ahora en la red e indica si el dispositivo está encendido, para una condición posterior."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "online",
+          "type": "number",
+          "label": {
+            "en": "On (1 = yes, 0 = no)",
+            "fr": "Allumé (1 = oui, 0 = non)",
+            "de": "An (1 = ja, 0 = nein)",
+            "es": "Encendido (1 = sí, 0 = no)"
+          }
+        },
+        {
+          "key": "answered_now",
+          "type": "number",
+          "label": {
+            "en": "Answered this search (1 = yes, 0 = no)",
+            "fr": "A répondu à cette recherche (1 = oui, 0 = non)",
+            "de": "Hat auf diese Suche geantwortet (1 = ja, 0 = nein)",
+            "es": "Respondió a esta búsqueda (1 = sí, 0 = no)"
+          }
+        },
+        {
+          "key": "address",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        },
+        {
+          "key": "seconds_since_answer",
+          "type": "number",
+          "label": {
+            "en": "Seconds since the last answer",
+            "fr": "Secondes depuis la dernière réponse",
+            "de": "Sekunden seit der letzten Antwort",
+            "es": "Segundos desde la última respuesta"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "devices",
+      "label": {
+        "en": "UPnP devices",
+        "fr": "Appareils UPnP",
+        "de": "UPnP-Geräte",
+        "es": "Dispositivos UPnP"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Which UPnP devices are on, with their IP address, and when the others last answered.",
+        "fr": "Quels appareils UPnP sont allumés, avec leur adresse IP, et quand les autres ont répondu.",
+        "de": "Welche UPnP-Geräte an sind, mit IP-Adresse, und wann die anderen zuletzt antworteten.",
+        "es": "Qué dispositivos UPnP están encendidos, con su IP, y cuándo respondieron los demás."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "settings": [
+        {
+          "key": "devices",
+          "type": "multi_select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Devices shown",
+            "fr": "Appareils affichés",
+            "de": "Angezeigte Geräte",
+            "es": "Dispositivos mostrados"
+          },
+          "description": {
+            "en": "Leave empty to show every device (10 at most).",
+            "fr": "Laissez vide pour afficher tous les appareils (10 au plus).",
+            "de": "Leer lassen, um alle Geräte anzuzeigen (höchstens 10).",
+            "es": "Déjelo vacío para mostrar todos los dispositivos (10 como máximo)."
+          }
+        },
+        {
+          "key": "show_details",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the address and last answer",
+            "fr": "Afficher l'adresse et la dernière réponse",
+            "de": "Adresse und letzte Antwort anzeigen",
+            "es": "Mostrar la dirección y la última respuesta"
+          }
+        }
+      ]
     }
   ]
 }

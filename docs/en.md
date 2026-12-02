@@ -1,61 +1,133 @@
-# Demo Devices Template
+# UPnP Presence
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Know whether the UPnP devices of your network are on: TV, game console, NAS, media box, amplifier,
+speaker, printer. Gladys asks the network at a regular interval which UPnP devices are there (an SSDP
+search); a device that answers is on, a device that stops answering is shown off after a delay. No
+configuration per device, no IP address to type: a device is recognized by its UPnP identifier, even
+when its address changes.
+
+Nothing is ever sent to your devices but this search and the reading of their description (their name
+and model): no command, no wake-up. A device in deep standby simply stops answering and shows off.
+
+Tested on real UPnP devices (their announcements and descriptions), not yet with every brand of TV or
+console: feedback welcome on the community forum.
 
 ## What you get
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+- **One Gladys device per UPnP device you add**, with three features:
+  - **Switched on** (presence sensor): on / off, kept in history, usable in scene conditions;
+  - **IP address** (text): the address of the last answer, it follows DHCP changes;
+  - **Last answer** (text): local date and time of the last answer (refreshed every 10 minutes while
+    the device is on, exactly when it goes off).
+- **Two scene triggers**: "A UPnP device is switched on" and "A UPnP device is switched off".
+- **A scene action** "Check a UPnP device now", to act on a fresh state.
+- **A dashboard widget** "UPnP devices" listing which devices are on.
+
+## Requirements
+
+- Gladys **5.2.0 or later** (the core searches the network for the integration: the integration runs in
+  a sandboxed container that cannot reach the SSDP multicast by itself).
+- Devices on the **same network** (same subnet, same VLAN) as the Gladys host: SSDP does not cross
+  routers.
+- The firewall of the Gladys host must let the **SSDP answers in** (UDP, sent by the devices to the port
+  the search came from). With `ufw`, for example: `sudo ufw allow from 192.168.1.0/24 proto udp` (adapt
+  the network). Without it, the search finds nothing.
+- Devices that speak UPnP: most smart TVs (Samsung, LG, Sony, Philips, Android TV), game consoles, NAS
+  (Synology, QNAP), boxes and routers, Sonos, Denon/HEOS, Yamaha MusicCast amplifiers, network
+  printers, media servers (Plex, Jellyfin, Kodi, minidlna).
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+### Settings
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+- **Search interval**: how often Gladys asks the network (30 seconds to 5 minutes, default 1 minute).
+- **Off after**: time without an answer before a device is shown off. **Automatic** (default) follows
+  the lifetime the device announces in its answers (`CACHE-CONTROL max-age`), bounded between 3
+  searches (a single lost answer never switches a device off) and 10 minutes (TVs and boxes announce 30
+  minutes, too slow to tell they were switched off). Or a fixed 2, 5, 10 or 30 minutes; a fixed delay
+  never goes below two searches.
+- **Language of names and messages**: language of the feature names of the devices added from now on
+  (Gladys keeps them once a device is added) and of the action messages. French by default.
 
-## Actions
+### Adding a device
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+1. Switch the device on.
+2. Open the **Discover** tab of the integration: every UPnP device that answered is listed, with its name
+   and model as it announces them. Refresh the tab to search again.
+3. Add the devices you want to follow, and rename them if you like.
 
-## Scenes
+The **Search the network now** action of the configuration screen lists the devices that answer, and
+refreshes the Discover tab.
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+A device with several network services (an amplifier with a media renderer and a media server) is one
+device: the integration follows the UPnP _root device_.
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+## Devices
 
-## Dashboard
+| Feature     | Type            | Values                  |
+| ----------- | --------------- | ----------------------- |
+| Switched on | Presence sensor | 1 = on, 0 = off         |
+| IP address  | Text            | e.g. `192.168.1.20`     |
+| Last answer | Text            | e.g. `2026-12-02 21:47` |
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+The states are pushed by the integration itself, at the search interval (the devices are published
+without Gladys polling). Only the changes are sent, plus a repeat every 12 hours so that a device on
+for days keeps a recent value. Right after a restart of the integration, a device that does not answer
+is shown off only after a whole delay.
+
+## Dashboard widget
+
+**UPnP devices**: one line per device, "On · IP address" in green or "Off · seen date" in red, with the
+name you gave in Gladys. Settings: the devices to show (all by default, 10 at most) and whether to show
+the address and last answer.
+
+## Scene triggers
+
+- **A UPnP device is switched on**: a device you follow answers again after being off.
+- **A UPnP device is switched off**: a device stopped answering for the "Off after" delay.
+
+Both can be limited to one device. Variables: device name, IP address, and the minutes the device spent
+in its previous state (empty right after a restart). No event is sent when the state was unknown (first
+search after a restart).
+
+## Scene action
+
+**Check a UPnP device now** searches the network at once (or reuses a search of the last 10 seconds)
+and returns, for a following "Continue only if":
+
+- **On** (1 = yes, 0 = no): the state after this search;
+- **Answered this search** (1 / 0): the device answered right now ("On" follows the "Off after" delay: a device that just missed one search still counts as on);
+- **IP address** and **Seconds since the last answer**.
+
+The action fails (in red) for a device that is not a UPnP device of the integration, and when Gladys
+cannot search.
+
+## Scene examples
+
+- When the TV is switched on after 18:00, dim the living room lights.
+- When the game console is switched off, switch its smart plug off 10 minutes later.
+- Before sending a notification to the TV, check it is on with "Check a UPnP device now".
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **The Discover tab stays empty / "No UPnP device answered"**: the firewall of the Gladys host drops
+  the SSDP answers (see Requirements), or the devices are on another subnet or VLAN. Check from the
+  host with `gssdp-discover` or a UPnP tool.
+- **"Gladys cannot search the network"**: Gladys is older than 5.2.0; update it.
+- **A device blinks off and on**: it misses some searches (busy Wi-Fi, power saving). Choose a longer
+  "Off after" delay.
+- **A device stays on in standby**: many TVs and boxes keep their network on in standby and keep
+  answering; there is nothing to tell them apart. Prefer a smart plug measuring the power, or the
+  device's own integration.
+- **A device stays off while on**: it does not answer SSDP searches (some only announce themselves) or
+  its UPnP / DLNA / "screen sharing" option is disabled in its settings.
+
+## Limits
+
+- Presence means "answers UPnP searches": a device can be on without UPnP (option disabled) or answer
+  in standby.
+- The `ssdp:alive` and `ssdp:byebye` announcements never reach the sandboxed container: switching off is
+  seen at the next unanswered searches, not instantly.
+- IPv4 only. Not for the UPnP IGD box control (port mappings, traffic): see the UPnP IGD integration.
+
+Not affiliated with the Open Connectivity Foundation (UPnP Forum) nor with any device brand.

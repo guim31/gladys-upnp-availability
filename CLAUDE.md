@@ -32,14 +32,19 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+src/app.js                        registers every handler on the tracker (tests drive the same wiring)
+src/tracker.js                    searches, presence by delay, states, scene events, discovery list
+src/ssdp.js                       raw SSDP answers -> one sighting per root device (untrusted input)
+src/description.js                bounded read of the UPnP description (name, manufacturer, model)
+src/xml.js                        dependency-free XML reader (from guim31/gladys-dlna)
+src/devices.js                    the Gladys device of a UPnP device (online, address, last_seen)
+src/scenes.js                     scene action check_device
+src/widgets.js                    dashboard widget devices
+src/messages.js                   texts sent from the container, ActionFailure (red in Gladys)
+src/store.js                      /data/devices.json, atomic coalesced writes
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults), offline delay
+gladys-assistant-integration.json manifest: config_schema, network_discovery, scenes, widget
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
@@ -259,3 +264,24 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Présence UPnP (propre à ce dépôt)
+
+- **Le conteneur n'entend jamais le SSDP** : ni `ssdp:alive` ni `ssdp:byebye`. La présence vient de
+  `scanNetwork('ssdp')` : le cœur (5.2.0+) envoie un M-SEARCH sur l'unique `st` déclaré
+  (`upnp:rootdevice`, un seul retenu par le cœur) depuis un port éphémère, attend `timeoutSeconds` et
+  relaie les réponses brutes. Une seule recherche à la fois par intégration (409 sinon) : `runSearch()`
+  partage la recherche en cours.
+- **Pare-feu** : les réponses unicast au M-SEARCH arrivent sur un port éphémère et ne correspondent à
+  aucune connexion suivie ; un `ufw` par défaut les jette (constaté sur le Beelink le 02/12/2026 : zéro
+  réponse, alors que les NOTIFY multicast passaient). Dit dans la doc ; les fixtures M-SEARCH reprennent
+  donc les en-têtes de vraies annonces NOTIFY.
+- Un appareil = un **appareil racine** (UUID de l'USN), jamais un service ou sous-appareil (un ampli
+  Denon/HEOS expose 5 UUID).
+- La description n'est lue **qu'à l'adresse qui a répondu** (pas de redirection) : une réponse SSDP se
+  forge facilement.
+- Délai « éteint » automatique : `max-age` annoncé, borné à [3 recherches, 10 min] ; un état « trop tôt
+  pour dire » (après un redémarrage) n'efface jamais l'état connu, et aucun événement de scène ne part
+  depuis un état inconnu.
+- « Dernière réponse » (`text/text`) n'est republiée que toutes les 10 min tant que l'appareil est
+  allumé (budget de 300 états/min), à la minute près quand il s'éteint.

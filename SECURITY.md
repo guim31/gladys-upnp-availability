@@ -30,6 +30,16 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores in `/data/devices.json` what it learnt of each UPnP
+device of the network (UPnP identifier, IP address, description URL, name,
+manufacturer, model, time of the last answer). It holds no secret and no
+account. On the network, it only asks Gladys to send an SSDP search
+(`M-SEARCH upnp:rootdevice`) and reads, over plain HTTP, the description of a
+device at the address that answered (never another host, never a redirect,
+256 KB at most). It sends no command and no wake-up to any device. SSDP
+answers are untrusted input: they are bounded and parsed without any
+dependency.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
 and the third-party services and devices the integration talks to.
