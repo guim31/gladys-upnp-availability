@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
 ### Added
 
 - Presence of the UPnP devices of the network (TV, console, NAS, box, amplifier,
@@ -23,3 +25,6 @@ the notes of the version's GitHub Release.
 - Scene triggers "A UPnP device is switched on" / "switched off", the scene
   action "Check a UPnP device now" and the "UPnP devices" dashboard widget.
 - Documentation in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-upnp-availability/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-upnp-availability/releases/tag/v1.0.0
