@@ -1,8 +1,8 @@
 {
-  "name": "gladys-integration-template-js",
+  "name": "gladys-upnp-availability",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Gladys Assistant integration: know which UPnP devices of the network are on, from their SSDP answers.",
   "type": "module",
   "main": "index.js",
   "scripts": {

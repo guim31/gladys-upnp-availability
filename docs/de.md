@@ -1,0 +1,139 @@
+# UPnP Presence
+
+Erkenne, ob die UPnP-Geräte in deinem Netzwerk an sind: Fernseher, Spielkonsole, NAS, Mediabox,
+Verstärker, Lautsprecher, Drucker. Gladys fragt das Netzwerk in regelmäßigen Abständen, welche
+UPnP-Geräte da sind (eine SSDP-Suche); ein Gerät, das antwortet, ist an, ein Gerät, das nicht mehr
+antwortet, gilt nach einer Wartezeit als aus. Keine Einstellung pro Gerät, keine IP-Adresse einzugeben:
+Ein Gerät wird an seiner UPnP-Kennung erkannt, auch wenn sich seine Adresse ändert.
+
+An deine Geräte wird nichts anderes gesendet als diese Suche und das Lesen ihrer Beschreibung (Name und
+Modell): kein Befehl, kein Aufwecken. Ein Gerät im tiefen Standby antwortet einfach nicht mehr und gilt
+als aus.
+
+Getestet mit echten UPnP-Geräten (ihren Ankündigungen und Beschreibungen), noch nicht mit allen Marken
+von Fernsehern oder Konsolen: Rückmeldungen willkommen im Community-Forum.
+
+## Was du bekommst
+
+- **Ein Gladys-Gerät pro hinzugefügtem UPnP-Gerät**, mit drei Funktionen:
+  - **Eingeschaltet** (Präsenzsensor): an / aus, im Verlauf gespeichert, in Szenenbedingungen nutzbar;
+  - **IP-Adresse** (Text): die Adresse der letzten Antwort, sie folgt DHCP-Änderungen;
+  - **Letzte Antwort** (Text): lokales Datum und Uhrzeit der letzten Antwort (alle 10 Minuten
+    aktualisiert, solange das Gerät an ist, minutengenau, wenn es ausgeht).
+- **Zwei Szenenauslöser**: „Ein UPnP-Gerät wird eingeschaltet“ und „Ein UPnP-Gerät wird ausgeschaltet“.
+- **Eine Szenenaktion** „UPnP-Gerät jetzt prüfen“, um auf einen frischen Zustand zu reagieren.
+- **Ein Dashboard-Widget** „UPnP-Geräte“, das zeigt, welche Geräte an sind.
+
+## Voraussetzungen
+
+- Gladys **5.2.0 oder neuer** (der Kern sucht im Netzwerk für die Integration: Diese läuft in einem
+  isolierten Container, der das SSDP-Multicast nicht selbst erreicht).
+- Geräte im **selben Netzwerk** (selbes Subnetz, selbes VLAN) wie der Gladys-Rechner: SSDP geht nicht
+  über Router hinweg.
+- Die Firewall des Gladys-Rechners muss die **SSDP-Antworten durchlassen** (UDP, von den Geräten an den
+  Port gesendet, von dem die Suche kam). Mit `ufw` zum Beispiel:
+  `sudo ufw allow from 192.168.1.0/24 proto udp` (passe das Netzwerk an). Ohne das findet die Suche
+  nichts.
+- Geräte, die UPnP sprechen: die meisten Smart-TVs (Samsung, LG, Sony, Philips, Android TV),
+  Spielkonsolen, NAS (Synology, QNAP), Boxen und Router, Sonos, Denon/HEOS-Verstärker, Yamaha MusicCast,
+  Netzwerkdrucker, Medienserver (Plex, Jellyfin, Kodi, minidlna).
+
+## Konfiguration
+
+### Einstellungen
+
+- **Suchintervall**: wie oft Gladys das Netzwerk fragt (30 Sekunden bis 5 Minuten, Standard 1 Minute).
+- **Aus nach**: Zeit ohne Antwort, bevor ein Gerät als aus gilt. **Automatisch** (Standard) folgt der
+  Gültigkeitsdauer, die das Gerät in seinen Antworten ankündigt (`CACHE-CONTROL max-age`), begrenzt
+  zwischen 3 Suchen (eine einzelne verlorene Antwort schaltet nie ein Gerät aus) und 10 Minuten
+  (Fernseher und Boxen kündigen 30 Minuten an, zu langsam, um das Ausschalten zu erkennen). Oder fest
+  2, 5, 10 oder 30 Minuten; eine feste Wartezeit ist nie kürzer als zwei Suchen.
+- **Sprache der Namen und Meldungen**: Sprache der Funktionsnamen der ab jetzt hinzugefügten Geräte
+  (Gladys behält sie, sobald ein Gerät hinzugefügt ist) und der Meldungen der Aktionen. Standardmäßig
+  Französisch.
+
+### Ein Gerät hinzufügen
+
+1. Schalte das Gerät ein.
+2. Öffne den Tab **Entdecken** der Integration: Jedes UPnP-Gerät, das geantwortet hat, steht dort, mit
+   dem Namen und Modell, die es ankündigt. Aktualisiere den Tab, um erneut zu suchen.
+3. Füge die Geräte hinzu, die du verfolgen willst, und benenne sie nach Belieben um.
+
+Die Aktion **Jetzt im Netzwerk suchen** im Konfigurationsbildschirm listet die antwortenden Geräte auf
+und aktualisiert den Tab „Entdecken“.
+
+Ein Gerät mit mehreren Netzwerkdiensten (ein Verstärker mit Renderer und Medienserver) ist ein einziges
+Gerät: Die Integration verfolgt das UPnP-_Root-Gerät_.
+
+## Geräte
+
+| Funktion       | Typ           | Werte                    |
+| -------------- | ------------- | ------------------------ |
+| Eingeschaltet  | Präsenzsensor | 1 = an, 0 = aus          |
+| IP-Adresse     | Text          | z. B. `192.168.1.20`     |
+| Letzte Antwort | Text          | z. B. `2026-12-02 21:47` |
+
+Die Zustände sendet die Integration selbst, im Suchintervall (die Geräte werden ohne Abfrage durch
+Gladys veröffentlicht). Nur Änderungen werden gesendet, dazu eine Wiederholung alle 12 Stunden, damit ein
+seit Tagen eingeschaltetes Gerät einen aktuellen Wert behält. Direkt nach einem Neustart der Integration
+gilt ein Gerät, das nicht antwortet, erst nach einer ganzen Wartezeit als aus.
+
+## Dashboard-Widget
+
+**UPnP-Geräte**: eine Zeile pro Gerät, „An · IP-Adresse“ in Grün oder „Aus · gesehen Datum“ in Rot, mit
+dem Namen, den du in Gladys vergeben hast. Einstellungen: die angezeigten Geräte (standardmäßig alle,
+höchstens 10) und ob Adresse und letzte Antwort angezeigt werden.
+
+## Szenenauslöser
+
+- **Ein UPnP-Gerät wird eingeschaltet**: Ein verfolgtes Gerät antwortet wieder, nachdem es aus war.
+- **Ein UPnP-Gerät wird ausgeschaltet**: Ein Gerät antwortet seit der Wartezeit „Aus nach“ nicht mehr.
+
+Beide lassen sich auf ein Gerät beschränken. Variablen: Gerätename, IP-Adresse und die Minuten im
+vorherigen Zustand (leer direkt nach einem Neustart). Kein Ereignis wird gesendet, wenn der Zustand
+unbekannt war (erste Suche nach einem Neustart).
+
+## Szenenaktion
+
+**UPnP-Gerät jetzt prüfen** sucht sofort im Netzwerk (oder nutzt eine Suche der letzten 10 Sekunden)
+und liefert für ein folgendes „Nur fortfahren, wenn“:
+
+- **An** (1 = ja, 0 = nein): der Zustand nach dieser Suche;
+- **Hat auf diese Suche geantwortet** (1 / 0): Das Gerät hat gerade geantwortet;
+- **IP-Adresse** und **Sekunden seit der letzten Antwort**.
+
+Die Aktion schlägt fehl (in Rot) bei einem Gerät, das kein UPnP-Gerät der Integration ist, und wenn
+Gladys nicht suchen kann.
+
+## Szenenbeispiele
+
+- Wenn der Fernseher nach 18 Uhr eingeschaltet wird, das Licht im Wohnzimmer dimmen.
+- Wenn die Spielkonsole ausgeschaltet wird, ihre smarte Steckdose 10 Minuten später ausschalten.
+- Vor einer Benachrichtigung an den Fernseher mit „UPnP-Gerät jetzt prüfen“ sicherstellen, dass er an
+  ist.
+
+## Fehlerbehebung
+
+- **Der Tab „Entdecken“ bleibt leer / „Kein UPnP-Gerät hat geantwortet“**: Die Firewall des
+  Gladys-Rechners blockiert die SSDP-Antworten (siehe Voraussetzungen), oder die Geräte sind in einem
+  anderen Subnetz oder VLAN. Prüfe es vom Rechner aus mit `gssdp-discover` oder einem UPnP-Werkzeug.
+- **„Gladys kann das Netzwerk nicht nach UPnP-Geräten durchsuchen“**: Gladys ist älter als 5.2.0;
+  aktualisiere es.
+- **Ein Gerät wechselt ständig zwischen aus und an**: Es verpasst Suchen (ausgelastetes WLAN,
+  Energiesparen). Wähle eine längere Wartezeit „Aus nach“.
+- **Ein Gerät bleibt im Standby an**: Viele Fernseher und Boxen lassen ihr Netzwerk im Standby an und
+  antworten weiter; nichts unterscheidet sie. Nimm lieber eine smarte Steckdose, die die Leistung misst,
+  oder die eigene Integration des Geräts.
+- **Ein Gerät bleibt aus, obwohl es an ist**: Es antwortet nicht auf SSDP-Suchen (manche kündigen sich
+  nur an) oder seine Option UPnP / DLNA / „Bildschirm teilen“ ist in seinen Einstellungen deaktiviert.
+
+## Grenzen
+
+- Präsenz heißt „antwortet auf UPnP-Suchen“: Ein Gerät kann ohne UPnP an sein (Option deaktiviert) oder
+  im Standby antworten.
+- Die Ankündigungen `ssdp:alive` und `ssdp:byebye` erreichen den isolierten Container nie: Das
+  Ausschalten wird bei den nächsten unbeantworteten Suchen erkannt, nicht sofort.
+- Nur IPv4. Steuert nicht die UPnP-IGD-Box (Portweiterleitungen, Datenverkehr): siehe die Integration
+  UPnP IGD.
+
+Nicht verbunden mit der Open Connectivity Foundation (UPnP Forum) oder einer Gerätemarke.

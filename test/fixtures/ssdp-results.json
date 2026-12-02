@@ -1,0 +1,33 @@
+[
+  {
+    "source_ip": "192.0.2.45",
+    "source_mac": "02:00:5e:00:00:f8",
+    "source_port": 1900,
+    "headers": "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=180\r\nEXT:\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nST: upnp:rootdevice\r\nUSN: uuid:f4036b66-0000-1137-0080-02005e0000fa::upnp:rootdevice\r\nBOOTID.UPNP.ORG: 451922342\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.60",
+    "source_port": 1900,
+    "headers": "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=60\r\nEXT:\r\nLOCATION: http://192.0.2.60:5200/Printer.xml\r\nSERVER: Network Printer Server UPnP/1.0 V3.00.02.13     OCT-01-2014\r\nST: upnp:rootdevice\r\nUSN: uuid:16a65700-007c-1000-bb49-02005e0000a6::upnp:rootdevice\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.1",
+    "source_port": 1900,
+    "headers": "HTTP/1.1 200 OK\r\nCache-Control: max-age=1800\r\nLocation: http://198.51.100.7/RootDevice.xml\r\nServer: Linux/2.0 UPnP/1.0 Box/1.0\r\nST:upnp:rootdevice\r\nUSN: uuid:00000000-0000-0000-0000-020000000001::upnp:rootdevice\r\nEXT:\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.1",
+    "source_port": 1900,
+    "headers": "HTTP/1.1 200 OK\r\nCache-Control: max-age=1800\r\nLocation: http://192.0.2.1/RootDevice.xml\r\nST: urn:schemas-upnp-org:service:WANIPConnection:1\r\nUSN: uuid:00000000-0000-0000-0000-020000000001::urn:schemas-upnp-org:service:WANIPConnection:1\r\n\r\n"
+  },
+  {
+    "source_ip": "fe80::1",
+    "source_port": 1900,
+    "headers": "HTTP/1.1 200 OK\r\nST: upnp:rootdevice\r\nUSN: uuid:ffff::upnp:rootdevice\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.99",
+    "source_port": 1900,
+    "headers": "garbage"
+  }
+]

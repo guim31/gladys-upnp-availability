@@ -1,0 +1,112 @@
+[
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 54381,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: upnp:rootdevice\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:f4036b66-0000-1137-0080-02005e0000fa::upnp:rootdevice\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 54381,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: uuid:f4036b66-0000-1137-0080-02005e0000fa\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:f4036b66-0000-1137-0080-02005e0000fa\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 54381,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-denon-com:device:AiosDevice:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:f4036b66-0000-1137-0080-02005e0000fa::urn:schemas-denon-com:device:AiosDevice:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 50151,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: uuid:0ec0fec8-0000-16da-0080-02005e0000fa\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:0ec0fec8-0000-16da-0080-02005e0000fa\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 50151,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-upnp-org:device:MediaRenderer:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:0ec0fec8-0000-16da-0080-02005e0000fa::urn:schemas-upnp-org:device:MediaRenderer:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 55902,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-upnp-org:service:AVTransport:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:0ec0fec8-0000-16da-0080-02005e0000fa::urn:schemas-upnp-org:service:AVTransport:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 39940,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-upnp-org:service:ConnectionManager:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:0ec0fec8-0000-16da-0080-02005e0000fa::urn:schemas-upnp-org:service:ConnectionManager:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 38292,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-upnp-org:service:RenderingControl:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:0ec0fec8-0000-16da-0080-02005e0000fa::urn:schemas-upnp-org:service:RenderingControl:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 42873,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-tencent-com:service:QPlay:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:0ec0fec8-0000-16da-0080-02005e0000fa::urn:schemas-tencent-com:service:QPlay:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 54770,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: uuid:50c3a6f9-0000-1b5f-0080-02005e0000fa\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:50c3a6f9-0000-1b5f-0080-02005e0000fa\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 54770,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-denon-com:device:AiosServices:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:50c3a6f9-0000-1b5f-0080-02005e0000fa::urn:schemas-denon-com:device:AiosServices:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 34353,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-denon-com:service:ErrorHandler:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:50c3a6f9-0000-1b5f-0080-02005e0000fa::urn:schemas-denon-com:service:ErrorHandler:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 36690,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-denon-com:service:ZoneControl:2\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:50c3a6f9-0000-1b5f-0080-02005e0000fa::urn:schemas-denon-com:service:ZoneControl:2\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 48300,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-denon-com:service:GroupControl:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:50c3a6f9-0000-1b5f-0080-02005e0000fa::urn:schemas-denon-com:service:GroupControl:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 53335,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: uuid:1f9b4119-0000-aa2a-b200-000000000001\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:1f9b4119-0000-aa2a-b200-000000000001\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 53335,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-upnp-org:device:MediaServer:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:1f9b4119-0000-aa2a-b200-000000000001::urn:schemas-upnp-org:device:MediaServer:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 51103,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-upnp-org:service:ContentDirectory:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:1f9b4119-0000-aa2a-b200-000000000001::urn:schemas-upnp-org:service:ContentDirectory:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 45335,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-upnp-org:service:ConnectionManager:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:1f9b4119-0000-aa2a-b200-000000000001::urn:schemas-upnp-org:service:ConnectionManager:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 39843,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: uuid:3b40b67a-0000-dbdd-4f7d-000000000002\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:3b40b67a-0000-dbdd-4f7d-000000000002\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 39843,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-denon-com:device:ACT-Denon:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:3b40b67a-0000-dbdd-4f7d-000000000002::urn:schemas-denon-com:device:ACT-Denon:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.45",
+    "source_port": 48804,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=180\r\nLOCATION: http://192.0.2.45:60006/upnp/desc/aios_device/aios_device.xml\r\nVERSIONS.UPNP.HEOS.COM: 11,2089961139,1598223468,363364703,1840750642,-824042063,105553199,-316033077,-1036323261,-170053632,363364703,-1959534379\r\nNETWORKID.UPNP.HEOS.COM: 02005e000001\r\nBOOTID.UPNP.ORG: 451922342\r\nIPCACHE.URL.UPNP.HEOS.COM: /ajax/upnp/get_device_info\r\nNT: urn:schemas-denon-com:service:ACT:1\r\nNTS: ssdp:alive\r\nSERVER: LINUX UPnP/1.0 Denon-Heos/0000000000000000000000000000000000000000\r\nUSN: uuid:3b40b67a-0000-dbdd-4f7d-000000000002::urn:schemas-denon-com:service:ACT:1\r\n\r\n"
+  },
+  {
+    "source_ip": "192.0.2.60",
+    "source_port": 56887,
+    "headers": "NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nCACHE-CONTROL: max-age=60\r\nLOCATION: http://192.0.2.60:5200/Printer.xml\r\nNT: upnp:rootdevice\r\nNTS: ssdp:alive\r\nSERVER: Network Printer Server UPnP/1.0 V3.00.02.13     OCT-01-2014\r\nUSN: uuid:16a65700-007c-1000-bb49-02005e0000a6::upnp:rootdevice\r\n\r\n"
+  }
+]

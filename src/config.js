@@ -1,45 +1,66 @@
 // -----------------------------------------------------------------------------
-// Integration configuration.
+// Integration configuration: defaults (they mirror the `default` values of the
+// manifest `config_schema`, see test/manifest.test.js) and normalization, so
+// the rest of the code never deals with strings, blanks or `undefined`.
 //
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// Select values are strings in the manifest (stored by Gladys as typed); the
+// normalized config holds numbers, in seconds.
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+export const LANGUAGES = ['en', 'fr', 'de', 'es'];
+
+// Seconds between two searches (M-SEARCH sent by the core). Devices are
+// published with should_poll: false: the container runs its own timer.
+export const SEARCH_INTERVALS = ['30', '60', '120', '300'];
+
+// Seconds without an answer before a device is shown off. `auto` follows the
+// lifetime the device announces (CACHE-CONTROL max-age), bounded: see
+// offlineDelayOf().
+export const OFFLINE_DELAYS = ['auto', '120', '300', '600', '1800'];
+
+// Bounds of the automatic delay: never less than three searches (a single lost
+// UDP answer must not switch a TV off), never more than 10 minutes (routers and
+// TVs announce 30 minutes, far too slow to tell they were switched off).
+export const AUTO_MIN_SEARCHES = 3;
+export const AUTO_MAX_SECONDS = 600;
+// Lifetime assumed when a device announces none.
+export const DEFAULT_MAX_AGE_SECONDS = 1800;
+
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  search_interval: '60',
+  offline_after: 'auto',
+  language: 'fr',
 };
 
+const pick = (value, allowed, fallback) =>
+  allowed.includes(String(value)) ? String(value) : fallback;
+
 /**
- * Merge the user config with the defaults.
- * @param {Record<string, unknown>} raw config returned by the SDK
+ * @param {Record<string, unknown>} raw the configuration returned by the SDK
  */
 export function normalizeConfig(raw = {}) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const offline = pick(source.offline_after, OFFLINE_DELAYS, DEFAULT_CONFIG.offline_after);
   return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    searchInterval: Number(
+      pick(source.search_interval, SEARCH_INTERVALS, DEFAULT_CONFIG.search_interval),
+    ),
+    offlineAfter: offline === 'auto' ? null : Number(offline),
+    language: LANGUAGES.includes(source.language) ? source.language : DEFAULT_CONFIG.language,
   };
+}
+
+/**
+ * Seconds without any answer before a device is declared off.
+ * @param {object} config normalized configuration
+ * @param {number|null} maxAge lifetime announced by the device, in seconds
+ */
+export function offlineDelayOf(config, maxAge) {
+  const floor = AUTO_MIN_SEARCHES * config.searchInterval;
+  if (config.offlineAfter !== null) {
+    // A fixed delay shorter than two searches would blink at every search.
+    return Math.max(config.offlineAfter, 2 * config.searchInterval);
+  }
+  const announced = Number.isFinite(maxAge) && maxAge > 0 ? maxAge : DEFAULT_MAX_AGE_SECONDS;
+  return Math.max(floor, Math.min(announced, AUTO_MAX_SECONDS));
 }

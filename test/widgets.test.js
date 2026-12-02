@@ -1,77 +1,63 @@
+// -----------------------------------------------------------------------------
+// The `devices` widget: valid content for the core, names given in Gladys,
+// optional details, a text when nothing is created.
+// -----------------------------------------------------------------------------
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { PRINTER, create, createWorld, searchAfter, setAnswers } from './helpers/world.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+async function get(world, settings = {}, language = 'fr') {
+  const ack = await world.fake.widgetGet('devices', { settings, language });
+  assert.equal(ack.success, true);
+  const content = ack.data.content;
+  validateWidgetContent(content);
+  return content;
+}
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
-
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
+test('no device yet: a text says where to add one', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  const content = await get(world, {}, 'de');
+  assert.equal(content.components.length, 1);
+  assert.match(content.components[0].text, /Entdecken/);
 });
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+test('one line per device: on with its address, off with its last answer', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  const denon = world.fake.discoveredDevices[0];
+  await world.fake.deviceCreated({ ...denon, name: 'Ampli salon' });
+  await create(world, 'Samsung C460 Series (192.0.2.60)');
+  setAnswers(world, [PRINTER]);
+  await searchAfter(world, 240);
+  const content = await get(world);
+  assert.deepEqual(content.components[0].items, [
+    { label: 'Ampli salon', value: 'Éteint · vu 2026-12-02 14:00', color: 'danger' },
+    {
+      label: 'Samsung C460 Series (192.0.2.60)',
+      value: 'Allumé · 192.0.2.60',
+      color: 'success',
+    },
+  ]);
+  const plain = await get(world, { show_details: false }, 'en');
+  assert.deepEqual(
+    plain.components[0].items.map((item) => item.value),
+    ['Off', 'On'],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  const chosen = await get(world, { devices: [denon.external_id, 'ext:gone'] });
+  assert.equal(chosen.components[0].items.length, 1);
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
-});
-
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
-  );
-});
-
-test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+test('a device whose state is not known yet waits', async (t) => {
+  const reference = await createWorld();
+  const device = reference.fake.discoveredDevices[0];
+  await reference.app.stop();
+  const world = await createWorld({ answers: [], devices: [device] });
+  t.after(() => world.app.stop());
+  const content = await get(world, {}, 'es');
+  assert.deepEqual(content.components[0].items, [
+    { label: 'Denon AVR-S650H', value: 'En espera', color: 'neutral' },
+  ]);
 });
