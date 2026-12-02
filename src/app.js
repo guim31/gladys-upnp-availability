@@ -7,13 +7,7 @@
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { normalizeConfig } from './config.js';
 import { defaultName } from './devices.js';
-import {
-  ActionFailure,
-  INIT_FAILED,
-  NOTHING_FOUND,
-  SEARCH_UNAVAILABLE,
-  foundReport,
-} from './messages.js';
+import { ActionFailure, INIT_FAILED, NOTHING_FOUND, foundReport } from './messages.js';
 import { SCENE_ACTIONS } from './scenes.js';
 import { Store } from './store.js';
 import { Tracker } from './tracker.js';
@@ -60,6 +54,7 @@ export function registerHandlers(gladys, options = {}) {
       await tracker.start(config);
     } catch (err) {
       logger.error('Initialization failed', err);
+      tracker.noteFailure();
       await gladys.setConnectionStatus(false, INIT_FAILED).catch(() => {});
     } finally {
       resolveReady();
@@ -88,7 +83,7 @@ export function registerHandlers(gladys, options = {}) {
     whenReady(async () => {
       const ids = await tracker.runSearch();
       if (ids === null) {
-        throw new ActionFailure(SEARCH_UNAVAILABLE);
+        throw new ActionFailure(tracker.searchFailureText);
       }
       await tracker.publishDiscovered(true);
       if (ids.size === 0) {

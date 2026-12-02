@@ -92,7 +92,14 @@ function skipDeclaration(text, from) {
  * The reader is lenient with what real devices send (a stray closing tag, a
  * missing end tag at the end of the document) but never guesses content.
  */
+// Bounds of a document (a UPnP description nests a few levels and holds a few
+// hundred elements): a forged document stays cheap to reject. Without them, an
+// end tag scanning a 30 000-deep stack froze the event loop for 30 s.
+export const MAX_DEPTH = 64;
+export const MAX_NODES = 20000;
+
 export function parseXml(input) {
+  let nodes = 0;
   const text = String(input ?? '').replace(/^\uFEFF/, '');
   const document = { name: '#document', attributes: {}, children: [], text: '' };
   const stack = [document];
@@ -147,8 +154,15 @@ export function parseXml(input) {
           children: [],
           text: '',
         };
+        nodes += 1;
+        if (nodes > MAX_NODES) {
+          throw new Error('XML document too large');
+        }
         current().children.push(node);
         if (!selfClosing) {
+          if (stack.length > MAX_DEPTH) {
+            throw new Error('XML document too deep');
+          }
           stack.push(node);
         }
       }

@@ -13,6 +13,7 @@ import { NAMES } from '../src/devices.js';
 import {
   INIT_FAILED,
   NOTHING_FOUND,
+  SEARCH_FAILED,
   SEARCH_UNAVAILABLE,
   UNKNOWN_DEVICE,
   foundReport,
@@ -148,6 +149,7 @@ test('every message of the code has the four languages and fits a toast', () => 
   const found = [
     ...problems(INIT_FAILED, 'INIT_FAILED', MAX.message),
     ...problems(SEARCH_UNAVAILABLE, 'SEARCH_UNAVAILABLE', MAX.message),
+    ...problems(SEARCH_FAILED, 'SEARCH_FAILED', MAX.message),
     ...problems(NOTHING_FOUND, 'NOTHING_FOUND', MAX.message),
     ...problems(UNKNOWN_DEVICE, 'UNKNOWN_DEVICE', MAX.message),
     ...problems(foundReport(longNames), 'foundReport', MAX.message),

@@ -99,7 +99,7 @@ unbekannt war (erste Suche nach einem Neustart).
 und liefert für ein folgendes „Nur fortfahren, wenn“:
 
 - **An** (1 = ja, 0 = nein): der Zustand nach dieser Suche;
-- **Hat auf diese Suche geantwortet** (1 / 0): Das Gerät hat gerade geantwortet;
+- **Hat auf diese Suche geantwortet** (1 / 0): Das Gerät hat gerade geantwortet („An“ folgt der Wartezeit „Aus nach“: Ein Gerät, das gerade eine Suche verpasst hat, gilt noch als an);
 - **IP-Adresse** und **Sekunden seit der letzten Antwort**.
 
 Die Aktion schlägt fehl (in Rot) bei einem Gerät, das kein UPnP-Gerät der Integration ist, und wenn

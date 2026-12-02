@@ -22,7 +22,7 @@ import { createLogger } from '@gladysassistant/integration-sdk';
 import { normalizeConfig, offlineDelayOf } from './config.js';
 import { modelOf, readDescription } from './description.js';
 import { buildDevice, defaultName, deviceIds, idOfExternalId } from './devices.js';
-import { ActionFailure, SEARCH_UNAVAILABLE, UNKNOWN_DEVICE } from './messages.js';
+import { ActionFailure, SEARCH_FAILED, SEARCH_UNAVAILABLE, UNKNOWN_DEVICE } from './messages.js';
 import { sightingsOf } from './ssdp.js';
 
 const logger = createLogger({ name: 'upnp' });
@@ -44,6 +44,9 @@ export const FRESH_SEARCH_MS = 10 * 1000;
 export const WIDGET_REFRESH_MS = 10 * 1000;
 // Bound of the remembered devices (a network rarely holds more than 50).
 export const MAX_ENTRIES = 200;
+// A device not created in Gladys and silent for this long is forgotten (some
+// software draws a new UUID at every start).
+export const FORGET_AFTER_MS = 7 * 24 * 3600 * 1000;
 
 const STORED_FIELDS = [
   'id',
@@ -55,6 +58,7 @@ const STORED_FIELDS = [
   'manufacturer',
   'modelName',
   'lastSeen',
+  'describedAt',
 ];
 
 /** "2026-12-02 14:05", in the time zone of Gladys (TZ). */
@@ -109,6 +113,8 @@ export class Tracker {
     this.timer = null;
     this.stopped = false;
     this.startedAt = now();
+    this.statusRed = false;
+    this.searchFailureText = SEARCH_FAILED;
   }
 
   // --- Lifecycle -----------------------------------------------------------------
@@ -119,11 +125,51 @@ export class Tracker {
     const saved = await this.store.load();
     for (const entry of Array.isArray(saved.devices) ? saved.devices : []) {
       if (entry && typeof entry.id === 'string' && this.entries.size < MAX_ENTRIES) {
+        for (const key of Object.keys(entry)) {
+          if (entry[key] === null) delete entry[key];
+        }
         this.entries.set(entry.id, this.withModel(entry));
       }
     }
-    await this.runSearch();
-    this.schedule();
+    this.forgetStale();
+    try {
+      await this.runSearch();
+    } finally {
+      // Whatever happened to the first search, the next ones are scheduled.
+      this.schedule();
+    }
+  }
+
+  /** Forget the uncreated devices silent for FORGET_AFTER_MS. */
+  forgetStale() {
+    const created = this.createdDevices();
+    const now = this.now();
+    for (const [id, entry] of this.entries) {
+      if (!created.has(id) && (entry.lastSeen == null || now - entry.lastSeen > FORGET_AFTER_MS)) {
+        this.entries.delete(id);
+        this.dirty = true;
+      }
+    }
+  }
+
+  /** Make room for a new device: drop the uncreated one silent the longest. */
+  evictOne() {
+    const created = this.createdDevices();
+    let oldest = null;
+    for (const [id, entry] of this.entries) {
+      if (!created.has(id) && (oldest === null || (entry.lastSeen ?? 0) < (oldest.lastSeen ?? 0))) {
+        oldest = entry;
+      }
+    }
+    if (oldest) {
+      this.entries.delete(oldest.id);
+    }
+    return oldest !== null;
+  }
+
+  /** Mark the connection status red (initialization failure, see app.js). */
+  noteFailure() {
+    this.statusRed = true;
   }
 
   /** A reconnection (Gladys restarted): publish everything again. */
@@ -132,7 +178,14 @@ export class Tracker {
     this.gladys.forgetPublishedStates?.();
     this.lastSeenPublished.clear();
     this.discoveredSignature = null;
-    await this.runSearch();
+    if ((await this.runSearch()) === null) {
+      // The search fails: publish what is known all the same.
+      await this.evaluate();
+      await this.publishDiscovered();
+    }
+    if (!this.timer) {
+      this.schedule();
+    }
   }
 
   async reconfigure(config) {
@@ -230,7 +283,7 @@ export class Tracker {
   learn(sighting, at) {
     let entry = this.entries.get(sighting.id);
     if (!entry) {
-      if (this.entries.size >= MAX_ENTRIES) {
+      if (this.entries.size >= MAX_ENTRIES && !this.evictOne()) {
         return null;
       }
       entry = { id: sighting.id, lastSeen: null };
@@ -285,9 +338,19 @@ export class Tracker {
   }
 
   async noteSearchUnavailable(err) {
+    // 403/404: a core without the mediated SSDP search; 409: a scan of this
+    // integration already runs (retried at the next interval, quietly); the
+    // rest (network, 5xx) is transient.
+    const status = err?.status;
+    this.searchFailureText = status === 403 || status === 404 ? SEARCH_UNAVAILABLE : SEARCH_FAILED;
+    if (status === 409) {
+      logger.debug(`SSDP search skipped: ${err.message}`);
+      return;
+    }
     if (this.searchUnavailable === null) {
       logger.warn(`The SSDP search of Gladys is unavailable: ${err.message}`);
-      await this.gladys.setConnectionStatus(false, SEARCH_UNAVAILABLE).catch(() => {});
+      await this.gladys.setConnectionStatus(false, this.searchFailureText).catch(() => {});
+      this.statusRed = true;
     } else {
       logger.debug(`The SSDP search of Gladys is still unavailable: ${err.message}`);
     }
@@ -298,6 +361,9 @@ export class Tracker {
     if (this.searchUnavailable !== null) {
       logger.info('The SSDP search of Gladys works again');
       this.searchUnavailable = null;
+    }
+    if (this.statusRed) {
+      this.statusRed = false;
       await this.gladys.setConnectionStatus(true).catch(() => {});
     }
   }

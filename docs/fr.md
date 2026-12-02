@@ -101,7 +101,7 @@ l'état était inconnu (première recherche après un redémarrage).
 10 dernières secondes) et renvoie, pour un « Continuer seulement si » suivant :
 
 - **Allumé** (1 = oui, 0 = non) : l'état après cette recherche ;
-- **A répondu à cette recherche** (1 / 0) : l'appareil a répondu à l'instant ;
+- **A répondu à cette recherche** (1 / 0) : l'appareil a répondu à l'instant (« Allumé » suit le délai « Éteint après » : un appareil qui vient de manquer une recherche compte encore comme allumé) ;
 - **Adresse IP** et **Secondes depuis la dernière réponse**.
 
 L'action échoue (en rouge) pour un appareil qui n'est pas un appareil UPnP de l'intégration, et quand

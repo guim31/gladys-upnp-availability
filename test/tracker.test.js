@@ -8,13 +8,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { SEARCH_UNAVAILABLE } from '../src/messages.js';
-import { TRIGGERS } from '../src/tracker.js';
+import { GladysApiError } from '@gladysassistant/integration-sdk';
+import { SEARCH_FAILED, SEARCH_UNAVAILABLE } from '../src/messages.js';
+import { FORGET_AFTER_MS, MAX_ENTRIES, TRIGGERS } from '../src/tracker.js';
 import {
   BOX,
   DENON,
   DENON_ID,
   PRINTER,
+  PRINTER_ID,
   create,
   createWorld,
   featureId,
@@ -169,6 +171,15 @@ test('a restart keeps what was learnt: no switch-off of the devices, the last an
   const saved = JSON.parse(await readFile(join(first.world.dataDir, 'devices.json'), 'utf8'));
   assert.equal(saved.devices.find((entry) => entry.id === DENON_ID).friendlyName, DENON_NAME);
 
+  // The description is not read again after a restart, the device answering.
+  const again = await createWorld({ devices: [first.device], dataDir: first.world.dataDir });
+  assert.equal(
+    again.requests.filter((request) => /60006/.test(request.url)).length,
+    0,
+    'the Denon description is not read again',
+  );
+  await again.app.stop();
+
   // The Denon is off when the integration starts again, 2 minutes later.
   const world = await createWorld({
     answers: [PRINTER],
@@ -182,7 +193,6 @@ test('a restart keeps what was learnt: no switch-off of the devices, the last an
   await world.app.ready;
   const online = featureId(first.device, 'online');
   assert.equal(world.fake.lastState(online), 1, 'answered 2 minutes ago: still on');
-  assert.equal(world.requests.length, 1, 'the Denon description is not read again');
   // A grace of one delay after the start: a single lost answer of the first
   // search must not switch it off.
   await searchAfter(world, 120);
@@ -211,7 +221,7 @@ test('a created device never seen since the start is off after one delay, withou
 test('the SSDP search refused by the core: one status, states kept, recovery', async (t) => {
   const { world, online } = await worldWithDenon(t);
   const scan = t.mock.method(world.gladys, 'scanNetwork', async () => {
-    throw new Error('404 Not Found');
+    throw new GladysApiError(404, 'NOT_FOUND', 'Not Found');
   });
   for (let i = 0; i < 6; i += 1) {
     assert.equal(await searchAfter(world, 60), null);
@@ -264,4 +274,51 @@ test('the Discover tab keeps the created devices that are off', async (t) => {
     world.fake.discoveredDevices.map((device) => device.name),
     [DENON_NAME, PRINTER_NAME],
   );
+});
+
+test('a search failing for another reason: a transient status; a 409 stays quiet', async (t) => {
+  const { world } = await worldWithDenon(t);
+  const scan = t.mock.method(world.gladys, 'scanNetwork', async () => {
+    throw new GladysApiError(409, 'CONFLICT', 'EXTERNAL_INTEGRATION_SCAN_ALREADY_RUNNING');
+  });
+  await searchAfter(world, 60);
+  assert.equal(world.fake.connectionStatus, null);
+  scan.mock.mockImplementation(async () => {
+    throw new GladysApiError(502, 'BAD_GATEWAY', 'Bad gateway');
+  });
+  await searchAfter(world, 60);
+  assert.deepEqual(world.fake.connectionStatus, { connected: false, message: SEARCH_FAILED });
+});
+
+test('a reconnection while the search fails still publishes the states and the list', async (t) => {
+  const { world, online } = await worldWithDenon(t);
+  t.mock.method(world.gladys, 'scanNetwork', async () => {
+    throw new Error('socket hang up');
+  });
+  world.gladys.forgetPublishedStates();
+  const count = world.fake.states.length;
+  world.fake.discoveredDevices.length = 0;
+  await world.tracker.resync(world.tracker.config);
+  assert.ok(world.fake.states.length > count);
+  assert.equal(world.fake.lastState(online), 1);
+  assert.equal(world.fake.discoveredDevices.length, 3);
+});
+
+test('remembered devices are bounded: the silent uncreated ones make room, old ones are forgotten', async (t) => {
+  const { world } = await worldWithDenon(t);
+  const flood = Array.from({ length: MAX_ENTRIES + 20 }, (_, i) => ({
+    source_ip: `192.0.2.${(i % 200) + 1}`,
+    source_port: 1900,
+    headers: `HTTP/1.1 200 OK\r\nST: upnp:rootdevice\r\nUSN: uuid:flood-${i}::upnp:rootdevice\r\n\r\n`,
+  }));
+  setAnswers(world, flood);
+  await searchAfter(world, 60);
+  assert.ok(world.tracker.entries.size <= MAX_ENTRIES);
+  assert.ok(world.tracker.entries.has(DENON_ID), 'a created device is never evicted');
+  setAnswers(world, [PRINTER]);
+  await searchAfter(world, 60);
+  assert.ok(world.tracker.entries.has(PRINTER_ID), 'a new device still finds room');
+  world.clock.advance(FORGET_AFTER_MS + 1);
+  world.tracker.forgetStale();
+  assert.deepEqual([...world.tracker.entries.keys()], [DENON_ID]);
 });

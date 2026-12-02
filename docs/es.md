@@ -101,7 +101,7 @@ estado era desconocido (primera búsqueda tras un reinicio).
 últimos 10 segundos) y devuelve, para un «Continuar solo si» posterior:
 
 - **Encendido** (1 = sí, 0 = no): el estado tras esta búsqueda;
-- **Respondió a esta búsqueda** (1 / 0): el dispositivo acaba de responder;
+- **Respondió a esta búsqueda** (1 / 0): el dispositivo acaba de responder («Encendido» sigue el plazo «Apagado tras»: un dispositivo que acaba de perder una búsqueda sigue contando como encendido);
 - **Dirección IP** y **Segundos desde la última respuesta**.
 
 La acción falla (en rojo) con un dispositivo que no es un dispositivo UPnP de la integración, y cuando

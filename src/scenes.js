@@ -11,14 +11,14 @@
 // (Gladys 5.2.0).
 // -----------------------------------------------------------------------------
 
-import { ActionFailure, SEARCH_UNAVAILABLE } from './messages.js';
+import { ActionFailure } from './messages.js';
 
 export const SCENE_ACTIONS = {
   async check_device(tracker, { fields }) {
     const id = tracker.idOfDevice(fields.device);
     const ids = await tracker.freshSearch();
     if (ids === null) {
-      throw new ActionFailure(SEARCH_UNAVAILABLE);
+      throw new ActionFailure(tracker.searchFailureText);
     }
     const view = tracker.view(id);
     const outputs = {

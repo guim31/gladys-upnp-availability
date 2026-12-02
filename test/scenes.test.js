@@ -5,6 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { GladysApiError } from '@gladysassistant/integration-sdk';
 import { PRINTER, create, createWorld, searchAfter, setAnswers } from './helpers/world.js';
 
 const DENON_NAME = 'Denon AVR-S650H';
@@ -55,7 +56,7 @@ test('check_device fails in red on an unknown device and without the SSDP search
   const device = await create(world, DENON_NAME);
   world.clock.advance(60_000);
   t.mock.method(world.gladys, 'scanNetwork', async () => {
-    throw new Error('403');
+    throw new GladysApiError(403, 'FORBIDDEN', 'capture not declared');
   });
   ack = await world.fake.sceneAction('check_device', { device: device.external_id });
   assert.equal(ack.success, false);
@@ -74,9 +75,16 @@ test('the "search" action lists what answered, and fails in red when nothing did
   assert.match(ack.error.fr, /Aucun appareil UPnP n'a répondu/);
   assert.match(ack.error.de, /Prüfe/);
   t.mock.method(world.gladys, 'scanNetwork', async () => {
-    throw new Error('404');
+    throw new GladysApiError(404, 'NOT_FOUND', 'Not Found');
   });
   ack = await world.fake.action('search');
   assert.equal(ack.success, false);
   assert.match(ack.error.en, /update Gladys/);
+  // Another failure (network, 5xx) says the search will be tried again.
+  t.mock.method(world.gladys, 'scanNetwork', async () => {
+    throw new Error('socket hang up');
+  });
+  ack = await world.fake.action('search');
+  assert.equal(ack.success, false);
+  assert.match(ack.error.fr, /relancée au prochain intervalle/);
 });

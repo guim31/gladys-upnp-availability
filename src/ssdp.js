@@ -121,6 +121,11 @@ export function sightingsOf(results) {
     }
     const alive =
       message.kind === 'response' || String(headers.nts ?? '').toLowerCase() !== 'ssdp:byebye';
+    // Two answers with the same UUID (a spoofing host, a device on two
+    // interfaces): the first one of the search wins, the address stays stable.
+    if (sightings.has(id)) {
+      continue;
+    }
     sightings.set(id, {
       id,
       ip: result.source_ip,

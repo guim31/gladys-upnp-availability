@@ -96,7 +96,7 @@ search after a restart).
 and returns, for a following "Continue only if":
 
 - **On** (1 = yes, 0 = no): the state after this search;
-- **Answered this search** (1 / 0): the device answered right now;
+- **Answered this search** (1 / 0): the device answered right now ("On" follows the "Off after" delay: a device that just missed one search still counts as on);
 - **IP address** and **Seconds since the last answer**.
 
 The action fails (in red) for a device that is not a UPnP device of the integration, and when Gladys

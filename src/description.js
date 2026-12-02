@@ -15,6 +15,8 @@ export const MAX_DESCRIPTION_BYTES = 256 * 1024;
 
 const clean = (value, max = 60) =>
   String(value ?? '')
+    // eslint-disable-next-line no-control-regex -- names reach the logs and the UI
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, max);

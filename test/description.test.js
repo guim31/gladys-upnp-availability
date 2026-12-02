@@ -80,3 +80,16 @@ test('readDescription: no redirect, an error on HTTP failure, a bounded body', a
     /too large/,
   );
 });
+
+test('a forged description stays cheap: depth and size bounded, control characters stripped', () => {
+  const deep = `<root>${'<a>'.repeat(30000)}${'</b>'.repeat(40000)}</root>`;
+  const started = performance.now();
+  assert.throws(() => parseDescription(deep), /too deep/);
+  const wide = `<root><device>${'<x/>'.repeat(30000)}</device></root>`;
+  assert.throws(() => parseDescription(wide), /too large/);
+  assert.ok(performance.now() - started < 1000);
+  const ansi = parseDescription(
+    '<root><device><friendlyName>TV\u001b[2J&#27;[31mx</friendlyName></device></root>',
+  );
+  assert.ok([...ansi.friendlyName].every((char) => char.charCodeAt(0) >= 0x20));
+});
